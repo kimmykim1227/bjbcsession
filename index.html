@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>BJBC 1st Annual AI Session</title>
+<meta name="description" content="BJBC 1st Annual AI Session — AI for Dummies, by Kimmy">
+<meta property="og:title" content="BJBC 1st Annual AI Session">
+<meta property="og:description" content="Bobby James Bond Crew — AI for Dummies Session">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root {
+    --bg: #1a1a1a;
+    --bg-terminal: #1e1e1e;
+    --bg-window: #2a2a2a;
+    --text: #d4d4d4;
+    --text-dim: #6a6a6a;
+    --green: #4ec9b0;
+    --orange: #ce9178;
+    --orange-bright: #e8a87c;
+    --red: #f44747;
+    --yellow: #dcdcaa;
+    --blue: #569cd6;
+    --border: #333;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    font-size: 14px; line-height: 1.7;
+  }
+  .terminal-window {
+    max-width: 900px; margin: 0 auto; min-height: 100vh;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    background: var(--bg-terminal); display: flex; flex-direction: column;
+  }
+  .title-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; background: var(--bg-window);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .title-bar-dots { display: flex; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+  .title-bar-text { color: var(--text-dim); font-size: 12px; font-weight: 500; }
+  .title-bar-right { font-size: 11px; color: var(--orange); font-weight: 600; }
+  .countdown-timer { color: var(--orange-bright); font-weight: 700; }
+  .content { padding: 24px 28px; flex: 1; }
+  .ssh-intro { margin-bottom: 24px; }
+  .ssh-intro .prompt { color: var(--text); }
+  .ssh-intro .connecting { color: var(--text-dim); }
+  .ssh-intro .success { color: var(--green); }
+  .ssh-intro .system-info { color: var(--text-dim); font-size: 12px; }
+  .user-prompt { color: var(--green); margin-bottom: 4px; }
+  .user-prompt .cmd { color: var(--text); }
+  .ascii-art {
+    color: var(--orange); font-size: 10px; line-height: 1.15;
+    margin: 20px 0; white-space: pre; overflow-x: auto;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 5px rgba(206,145,120,0.1); }
+    50% { text-shadow: 0 0 15px rgba(206,145,120,0.25); }
+  }
+  .tagline-box {
+    border: 1px solid var(--orange); border-radius: 4px;
+    padding: 10px 20px; display: inline-block; margin: 16px 0 24px;
+  }
+  .tagline-box .text { color: var(--orange); font-weight: 500; }
+  .subtitle { color: var(--text-dim); text-align: center; margin-bottom: 24px; font-weight: 500; letter-spacing: 2px; }
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  .bullet-list { list-style: none; padding: 0; }
+  .bullet-list li { padding: 4px 0 4px 20px; position: relative; }
+  .bullet-list li::before { content: '●'; position: absolute; left: 0; color: var(--orange); font-size: 8px; top: 8px; }
+  .highlight { color: var(--orange); font-weight: 600; }
+  .dim-text { color: var(--text-dim); }
+  .intro-letter {
+    margin: 20px 0; padding: 20px;
+    border-left: 2px solid var(--orange);
+    background: rgba(206,145,120,0.03); line-height: 2;
+  }
+  .intro-letter p { margin-bottom: 16px; }
+  .intro-letter p:last-child { margin-bottom: 0; }
+  .intro-signature { text-align: right; color: var(--green); margin-top: 16px; font-weight: 600; }
+  .quote-block {
+    margin: 24px 0; padding: 16px 20px;
+    border: 1px solid var(--border); border-left: 3px solid var(--yellow);
+    background: rgba(220,220,170,0.03);
+    font-size: 13px; line-height: 1.9; color: var(--text-dim);
+  }
+  .quote-block .quote-source { color: var(--yellow); font-weight: 600; margin-top: 8px; display: block; }
+  .timeline { margin: 20px 0; }
+  .timeline-item { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(51,51,51,0.5); }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-time { color: var(--green); font-weight: 600; min-width: 80px; flex-shrink: 0; }
+  .timeline-title { color: var(--text); font-weight: 500; }
+  .timeline-desc { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+  .rules-box {
+    margin: 20px 0; padding: 16px 20px;
+    border: 1px solid var(--red); border-radius: 4px;
+    background: rgba(244,71,71,0.03);
+  }
+  .rules-box .rule-title { color: var(--red); font-weight: 700; margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .rules-box ul { list-style: none; }
+  .rules-box ul li { padding: 3px 0 3px 20px; position: relative; font-size: 13px; }
+  .rules-box ul li::before { content: '✗'; position: absolute; left: 0; color: var(--red); }
+  .bring-box {
+    margin: 16px 0; padding: 16px 20px;
+    border: 1px solid var(--green); border-radius: 4px;
+    background: rgba(78,201,176,0.03);
+  }
+  .bring-box .bring-title { color: var(--green); font-weight: 700; margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .bring-box ul { list-style: none; }
+  .bring-box ul li { padding: 3px 0 3px 20px; position: relative; font-size: 13px; }
+  .bring-box ul li::before { content: '✓'; position: absolute; left: 0; color: var(--green); }
+  .nav-menu { margin: 20px 0; }
+  .nav-item {
+    display: block; padding: 8px 12px; color: var(--text);
+    text-decoration: none; cursor: pointer; transition: all 0.2s; border-radius: 2px;
+  }
+  .nav-item:hover { background: rgba(206,145,120,0.08); color: var(--orange); }
+  .nav-item.active { background: rgba(206,145,120,0.1); color: var(--orange); font-weight: 600; }
+  .nav-item .nav-index { color: var(--orange); margin-right: 8px; }
+  .nav-item .nav-label { color: var(--green); margin-right: 8px; }
+  .nav-item .nav-desc { color: var(--text-dim); }
+  .rsvp-form {
+    margin: 24px 0; padding: 24px;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: rgba(42,42,42,0.5);
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; color: var(--green); margin-bottom: 8px; font-size: 13px; }
+  .form-select, .form-input {
+    width: 100%; padding: 10px 14px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 14px;
+  }
+  .form-select {
+    cursor: pointer; appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a6a6a' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+  }
+  .form-input::placeholder { color: var(--text-dim); }
+  .form-select:focus, .form-input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+  .form-select option { background: var(--bg); color: var(--text); }
+  .btn-attend {
+    width: 100%; padding: 12px;
+    background: transparent; border: 2px solid var(--orange);
+    color: var(--orange); font-family: 'JetBrains Mono', monospace;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border-radius: 4px; transition: all 0.25s;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .btn-attend:hover { background: var(--orange); color: var(--bg); box-shadow: 0 0 20px rgba(206,145,120,0.3); }
+  .btn-attend:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-attend:disabled:hover { background: transparent; color: var(--orange); box-shadow: none; }
+  .btn-attend.loading { pointer-events: none; opacity: 0.7; }
+  .form-note { color: var(--text-dim); font-size: 11px; margin-top: 12px; text-align: center; }
+  .status-msg { display: none; padding: 16px; border-radius: 4px; text-align: center; margin-top: 16px; }
+  .status-msg.show { display: block; animation: fadeIn 0.4s ease; }
+  .status-msg.success { border: 1px solid var(--green); background: rgba(78,201,176,0.06); color: var(--green); }
+  .status-msg.error { border: 1px solid var(--red); background: rgba(244,71,71,0.06); color: var(--red); }
+  .footer {
+    border-top: 1px solid var(--border); padding: 12px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text-dim);
+    position: sticky; bottom: 0; background: var(--bg-window); z-index: 100;
+  }
+  .footer-stats { display: flex; gap: 16px; }
+  .lang-toggle { display: flex; gap: 4px; align-items: center; }
+  .lang-btn {
+    background: none; border: none; color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    cursor: pointer; padding: 2px 4px;
+  }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.active { color: var(--orange); font-weight: 600; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .page-section { display: none; }
+  .page-section.visible { display: block; animation: fadeIn 0.4s ease; }
+  @media (max-width: 640px) {
+    .content { padding: 16px; }
+    .ascii-art { font-size: 5.5px; }
+    .title-bar { padding: 10px 16px; }
+    .footer { padding: 10px 16px; }
+    .timeline-item { flex-direction: column; gap: 4px; }
+    .intro-letter { padding: 14px; }
+    body { font-size: 13px; }
+    .rsvp-form { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="terminal-window">
+
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <div class="title-bar-dots">
+      <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+    </div>
+    <div class="title-bar-text">bjbc — ai-session-2026</div>
+    <div class="title-bar-right">D-day <span class="countdown-timer" id="countdown"></span></div>
+  </div>
+
+  <div class="content">
+
+    <!-- SSH Intro -->
+    <div class="ssh-intro">
+      <div class="prompt">$ ssh kimmy@bjbc.crew</div>
+      <div class="connecting">연결 중... bjbc.local...</div>
+      <div class="success">✓ 연결 완료 (지연시간: 1ms)</div>
+      <div class="system-info">[system] crew v1.0 | session 1st | yeouido-kr</div>
+    </div>
+
+    <div style="margin-bottom:8px;"><span class="dim-text" id="current-section-label">> [0] /home</span></div>
+    <div class="user-prompt">
+      <span>kimmy@bjbc:~$</span> <span class="cmd">cat <span id="current-file">home.md</span></span>
+    </div>
+
+    <!-- ====== HOME ====== -->
+    <div class="page-section visible" id="section-home">
+      <div class="tagline-box">
+        <span style="color:var(--orange)">✱</span> <span class="text" id="tagline-text">AI를 못 하는 게 아니라, 아직 안 해본 거다.</span>
+      </div>
+
+      <div class="ascii-art">
+██████╗      ██╗██████╗  ██████╗
+██╔══██╗     ██║██╔══██╗██╔════╝
+██████╔╝     ██║██████╔╝██║     
+██╔══██╗██   ██║██╔══██╗██║     
+██████╔╝╚█████╔╝██████╔╝╚██████╗
+╚═════╝  ╚════╝ ╚═════╝  ╚═════╝</div>
+
+      <div class="subtitle">━━━ 1st Annual AI Session ━━━</div>
+
+      <!-- Korean Intro -->
+      <div class="intro-letter lang-kr">
+        <p>형제들에게,</p>
+        <p>요즘 AI 얘기 많이 들리지? 근데 솔직히 뭐가 뭔지 모르겠고, 예전에 ChatGPT 좀 써봤는데 별로였고, 그래서 그냥 넘기고 있지 않아?</p>
+        <p>나도 전문가는 아님. <span class="highlight">근데 나는 좆밥치고는 꽤 잘 타고 있는 편이야.</span> Claude Code로 에이전트 세팅해서 실제 아웃풋도 내고, LLM이랑 협업하는 방법도 어느 정도 감이 잡혀 있음.</p>
+        <p>최근에 Matt Shumer라는 사람이 쓴 글이 있는데, 이 사람 AI 스타트업 6년 차 운영자인데, 요지는 이거야:</p>
+        <div class="quote-block">
+          "6개월 전의 AI와 지금의 AI는 완전히 다른 물건이다. 2023년에 써보고 '별로네' 했던 사람들 — 그건 2년 전 얘기고, AI 시간으로는 고대 역사다. 지금 프리 버전으로 판단하는 건 스마트폰 시대에 폴더폰으로 평가하는 거랑 같다."
+          <span class="quote-source">— Matt Shumer, AI 스타트업 창업자·투자자</span>
+        </div>
+        <p>이 세션은 거창한 게 아니야. 그냥 내가 지금 어떻게 AI를 쓰고 있는지, 너희도 바로 써먹을 수 있는 것들을 보여주려고 해. <span class="highlight">적어도 나만큼은 빨리 이 파도에 올라탔으면 좋겠어.</span></p>
+        <p>형제들이니까 준비했어. 꼭 와라.</p>
+        <div class="intro-signature">— Kimmy</div>
+      </div>
+
+      <!-- English Intro -->
+      <div class="intro-letter lang-en" style="display:none;">
+        <p>To my brothers,</p>
+        <p>You keep hearing about AI, right? But honestly, you tried ChatGPT a while back, it was meh, so you just moved on?</p>
+        <p>I'm no expert either. <span class="highlight">But for a normie, I'm riding this wave pretty damn well.</span> I've set up agents with Claude Code, shipped real outputs, and got a decent feel for how to collaborate with LLMs.</p>
+        <p>Recently, Matt Shumer — a guy who's been running an AI startup for 6 years — wrote something that nails it:</p>
+        <div class="quote-block">
+          "The AI from six months ago and today's AI are completely different beasts. If you tried it in 2023 and thought 'meh' — that was two years ago. In AI time, that's ancient history. Judging AI by the free version is like evaluating smartphones with a flip phone."
+          <span class="quote-source">— Matt Shumer, AI startup founder & investor</span>
+        </div>
+        <p>This session isn't anything grand. I just want to show you how I use AI day-to-day, and things you can start using right away. <span class="highlight">I want you guys to catch this wave at least as fast as I did.</span></p>
+        <p>I set this up because you're my brothers. Please come.</p>
+        <div class="intro-signature">— Kimmy</div>
+      </div>
+
+      <hr class="section-divider">
+      <div class="nav-menu">
+        <a class="nav-item active" onclick="showSection('home')"><span class="nav-index">[0]</span> <span class="nav-label">/home</span> <span class="nav-desc" data-kr="소개" data-en="Intro">소개</span></a>
+        <a class="nav-item" onclick="showSection('timeline')"><span class="nav-index">[1]</span> <span class="nav-label">/timeline</span> <span class="nav-desc" data-kr="일정" data-en="Schedule">일정</span></a>
+        <a class="nav-item" onclick="showSection('attend')"><span class="nav-index">[2]</span> <span class="nav-label">/attend</span> <span class="nav-desc" data-kr="참석하기" data-en="RSVP">참석하기</span></a>
+      </div>
+      <div class="dim-text" style="font-size:12px;margin-top:12px;">[system] vibe-coded by kimmy@bjbc.crew × Claude Opus 4.6</div>
+    </div>
+
+    <!-- ====== TIMELINE ====== -->
+    <div class="page-section" id="section-timeline">
+      <div class="subtitle">━━━ <span data-kr="일정" data-en="Schedule">일정</span> ━━━</div>
+      <ul class="bullet-list" style="margin-bottom:20px;">
+        <li><span class="highlight" data-kr="2025년 2월 15일 (일)" data-en="Sunday, Feb 15, 2025">2025년 2월 15일 (일)</span></li>
+        <li><span data-kr="여의도동 61-4, 813호 — 배씨 사무실" data-en="61-4 Yeouido-dong, #813 — Bae's Office">여의도동 61-4, 813호 — 배씨 사무실</span></li>
+        <li><span class="dim-text" data-kr="종료 시간 미정 (자유롭게)" data-en="End time TBD (flexible)">종료 시간 미정 (자유롭게)</span></li>
+      </ul>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-time">14:00</div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-kr="세팅 & 인사" data-en="Setup & Greetings">세팅 & 인사</div>
+            <div class="timeline-desc" data-kr="노트북 세팅, 프론티어 모델 접속 확인" data-en="Laptop setup, frontier model access check">노트북 세팅, 프론티어 모델 접속 확인</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">14:15</div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-kr="왜 지금이야?" data-en="Why now?">왜 지금이야?</div>
+            <div class="timeline-desc" data-kr="Matt Shumer 글 기반 — AI가 지금 어디까지 왔는지" data-en="Based on Matt Shumer's article — where AI stands now">Matt Shumer 글 기반 — AI가 지금 어디까지 왔는지</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">14:45</div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-kr="라이브 데모" data-en="Live Demo">라이브 데모</div>
+            <div class="timeline-desc" data-kr="Kimmy가 실제로 AI를 어떻게 쓰고 있는지 시연" data-en="How Kimmy actually uses AI day-to-day">Kimmy가 실제로 AI를 어떻게 쓰고 있는지 시연</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">15:30</div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-kr="핸즈온 타임" data-en="Hands-on Time">핸즈온 타임</div>
+            <div class="timeline-desc" data-kr="각자 노트북으로 직접 해보기 — 실시간 도움" data-en="Try it yourself — real-time support">각자 노트북으로 직접 해보기 — 실시간 도움</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-time">16:30~</div>
+          <div class="timeline-content">
+            <div class="timeline-title" data-kr="자유 Q&A & 마무리" data-en="Free Q&A & Wrap-up">자유 Q&A & 마무리</div>
+            <div class="timeline-desc" data-kr="궁금한 거 다 물어보기, 자유롭게 종료" data-en="Ask anything, flexible end">궁금한 거 다 물어보기, 자유롭게 종료</div>
+          </div>
+        </div>
+      </div>
+      <div class="rules-box">
+        <div class="rule-title" data-kr="⚠ 규칙" data-en="⚠ Rules">⚠ 규칙</div>
+        <ul><li>No Drinks</li><li>No Weeds</li></ul>
+      </div>
+      <div class="bring-box">
+        <div class="bring-title" data-kr="✓ 준비물" data-en="✓ Bring">✓ 준비물</div>
+        <ul>
+          <li data-kr="노트북 (필수)" data-en="Your Laptop (required)">노트북 (필수)</li>
+          <li data-kr="프론티어 모델 구독 (Claude 권장, Max 이상)" data-en="Frontier model sub (Claude recommended, Max+)">프론티어 모델 구독 (Claude 권장, Max 이상)</li>
+        </ul>
+      </div>
+      <hr class="section-divider">
+      <div class="nav-menu">
+        <a class="nav-item" onclick="showSection('home')"><span class="nav-index">[0]</span> <span class="nav-label">/home</span></a>
+        <a class="nav-item active" onclick="showSection('timeline')"><span class="nav-index">[1]</span> <span class="nav-label">/timeline</span></a>
+        <a class="nav-item" onclick="showSection('attend')"><span class="nav-index">[2]</span> <span class="nav-label">/attend</span></a>
+      </div>
+    </div>
+
+    <!-- ====== ATTEND ====== -->
+    <div class="page-section" id="section-attend">
+      <div class="subtitle">━━━ <span data-kr="참석하기" data-en="RSVP">참석하기</span> ━━━</div>
+      <div class="rsvp-form">
+        <div class="form-group">
+          <label class="form-label">$ select --crew-member</label>
+          <select class="form-select" id="member-select">
+            <option value="" data-kr="이름을 선택하세요..." data-en="Select your name...">이름을 선택하세요...</option>
+            <option value="집시">집시</option>
+            <option value="부기">부기</option>
+            <option value="영소울">영소울</option>
+            <option value="화지">화지</option>
+            <option value="우람">우람</option>
+            <option value="수로">수로</option>
+            <option value="배씨">배씨</option>
+            <option value="고갱">고갱</option>
+            <option value="HK">HK</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">$ input --email</label>
+          <input type="email" class="form-input" id="email-input" placeholder="your@email.com" autocomplete="email">
+        </div>
+        <button class="btn-attend" id="btn-attend" disabled onclick="submitAttendance()" data-kr="참석 신청" data-en="CONFIRM ATTENDANCE">참석 신청</button>
+        <div class="status-msg" id="status-msg"></div>
+        <div class="form-note" data-kr="* 입력한 이메일로 참여 안내 메일이 자동 발송됩니다" data-en="* A confirmation email with prep guide will be sent automatically">* 입력한 이메일로 참여 안내 메일이 자동 발송됩니다</div>
+      </div>
+      <hr class="section-divider">
+      <div class="nav-menu">
+        <a class="nav-item" onclick="showSection('home')"><span class="nav-index">[0]</span> <span class="nav-label">/home</span></a>
+        <a class="nav-item" onclick="showSection('timeline')"><span class="nav-index">[1]</span> <span class="nav-label">/timeline</span></a>
+        <a class="nav-item active" onclick="showSection('attend')"><span class="nav-index">[2]</span> <span class="nav-label">/attend</span></a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-stats"><span>MEM: 48MB</span><span>CPU: 2%</span></div>
+    <div class="lang-toggle">
+      <span>Language:</span>
+      <button class="lang-btn active" id="lang-kr" onclick="switchLang('kr')">한국어</button>
+      <span style="color:var(--text-dim)">|</span>
+      <button class="lang-btn" id="lang-en" onclick="switchLang('en')">EN</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =============================================
+// ⚠️ EmailJS 설정 — 아래 값을 본인 EmailJS 대시보드에서 복사해 넣으세요
+// =============================================
+const EMAILJS_PUBLIC_KEY = 'uxP73R-8Kn58V2aR0';
+const EMAILJS_SERVICE_ID = 'service_sz3l8yg;
+const EMAILJS_TEMPLATE_ATTENDEE = 'template_wzs8r8h';
+const EMAILJS_TEMPLATE_NOTIFY = 'template_q3c5gsm';
+
+(function() {
+  if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY') {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+  }
+})();
+
+// Countdown
+const sessionDate = new Date('2025-02-15T14:00:00+09:00');
+function updateCountdown() {
+  const diff = sessionDate - new Date();
+  if (diff <= 0) { document.getElementById('countdown').textContent = 'NOW!'; return; }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('countdown').textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// Section Navigation
+const sectionMap = {
+  home: { index: 0, file: 'home.md', label: '/home' },
+  timeline: { index: 1, file: 'timeline.md', label: '/timeline' },
+  attend: { index: 2, file: 'attend.sh', label: '/attend' }
+};
+function showSection(name) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('visible'));
+  document.getElementById('section-' + name)?.classList.add('visible');
+  const info = sectionMap[name];
+  document.getElementById('current-section-label').textContent = `> [${info.index}] ${info.label}`;
+  document.getElementById('current-file').textContent = info.file;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Form Validation
+const memberSelect = document.getElementById('member-select');
+const emailInput = document.getElementById('email-input');
+const btnAttend = document.getElementById('btn-attend');
+function validateForm() {
+  const hasName = memberSelect.value !== '';
+  const hasEmail = emailInput.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+  btnAttend.disabled = !(hasName && hasEmail);
+}
+memberSelect.addEventListener('change', validateForm);
+emailInput.addEventListener('input', validateForm);
+
+// Submit
+function submitAttendance() {
+  const member = memberSelect.value;
+  const email = emailInput.value;
+  if (!member || !email) return;
+
+  const statusMsg = document.getElementById('status-msg');
+  const btn = document.getElementById('btn-attend');
+  const lang = currentLang;
+
+  btn.classList.add('loading');
+  btn.textContent = lang === 'kr' ? '전송 중...' : 'Sending...';
+  statusMsg.className = 'status-msg';
+
+  // EmailJS not configured — fallback to mailto
+  if (EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
+    const subject = encodeURIComponent(`[BJBC AI Session] ${member} 참석 신청`);
+    const body = encodeURIComponent(
+      `안녕 Kimmy!\n\n${member}(이)가 BJBC 1st Annual AI Session에 참석합니다.\n이메일: ${email}\n\n일시: 2025년 2월 15일 (일) 14:00\n장소: 여의도동 61-4, 813호 배씨 사무실\n\n보자!`
+    );
+    window.location.href = `mailto:kimmykimbkl@gmail.com?subject=${subject}&body=${body}`;
+    statusMsg.textContent = lang === 'kr'
+      ? `✓ ${member}, 메일 앱이 열립니다. 전송해주세요!`
+      : `✓ ${member}, your mail app will open. Please send!`;
+    statusMsg.className = 'status-msg success show';
+    btn.classList.remove('loading');
+    btn.textContent = lang === 'kr' ? '참석 신청' : 'CONFIRM ATTENDANCE';
+    return;
+  }
+
+  // EmailJS configured — send both emails
+  Promise.all([
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ATTENDEE, {
+      to_email: email,
+      member_name: member,
+    }),
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_NOTIFY, {
+      to_email: 'kimmykimbkl@gmail.com',
+      member_name: member,
+      member_email: email,
+    })
+  ]).then(() => {
+    statusMsg.textContent = lang === 'kr'
+      ? `✓ ${member}, 신청 완료! ${email}로 안내 메일을 보냈어요.`
+      : `✓ ${member}, you're in! Check ${email} for details.`;
+    statusMsg.className = 'status-msg success show';
+    btn.classList.remove('loading');
+    btn.textContent = lang === 'kr' ? '신청 완료 ✓' : 'CONFIRMED ✓';
+    btn.disabled = true;
+  }).catch((err) => {
+    console.error('EmailJS error:', err);
+    statusMsg.textContent = lang === 'kr'
+      ? '✗ 전송 실패. 다시 시도하거나 Kimmy에게 직접 연락해주세요.'
+      : '✗ Failed. Try again or contact Kimmy directly.';
+    statusMsg.className = 'status-msg error show';
+    btn.classList.remove('loading');
+    btn.textContent = lang === 'kr' ? '참석 신청' : 'CONFIRM ATTENDANCE';
+    btn.disabled = false;
+  });
+}
+
+// Language
+let currentLang = 'kr';
+function switchLang(lang) {
+  currentLang = lang;
+  document.getElementById('lang-kr').classList.toggle('active', lang === 'kr');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.querySelectorAll('.lang-kr').forEach(el => el.style.display = lang === 'kr' ? 'block' : 'none');
+  document.querySelectorAll('.lang-en').forEach(el => el.style.display = lang === 'en' ? 'block' : 'none');
+  document.getElementById('tagline-text').textContent = lang === 'kr'
+    ? 'AI를 못 하는 게 아니라, 아직 안 해본 거다.'
+    : "You don't suck at AI — you just haven't tried it yet.";
+  document.querySelectorAll('[data-kr][data-en]').forEach(el => {
+    el.textContent = lang === 'kr' ? el.dataset.kr : el.dataset.en;
+  });
+  const ph = document.querySelector('#member-select option[value=""]');
+  if (ph) ph.textContent = lang === 'kr' ? '이름을 선택하세요...' : 'Select your name...';
+}
+</script>
+</body>
+</html>
